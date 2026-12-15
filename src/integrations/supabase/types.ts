@@ -110,6 +110,100 @@ export type Database = {
         }
         Relationships: []
       }
+      atendimento_mensagens: {
+        Row: {
+          atendimento_id: string
+          created_at: string
+          id: string
+          lida: boolean
+          mensagem: string
+          remetente_nome: string
+          remetente_tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          atendimento_id: string
+          created_at?: string
+          id?: string
+          lida?: boolean
+          mensagem: string
+          remetente_nome?: string
+          remetente_tipo: string
+        }
+        Update: {
+          atendimento_id?: string
+          created_at?: string
+          id?: string
+          lida?: boolean
+          mensagem?: string
+          remetente_nome?: string
+          remetente_tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atendimento_mensagens_atendimento_id_fkey"
+            columns: ["atendimento_id"]
+            isOneToOne: false
+            referencedRelation: "atendimentos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      atendimentos: {
+        Row: {
+          cliente_nome: string
+          cliente_telefone: string
+          created_at: string
+          criado_por: string
+          encerrado_em: string | null
+          id: string
+          modalidade: string
+          nao_lidas_admin: number
+          nao_lidas_cliente: number
+          observacoes: string
+          revogado: boolean
+          status: string
+          token_hash: string
+          ultima_atividade: string
+          ultima_mensagem: string
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_nome: string
+          cliente_telefone?: string
+          created_at?: string
+          criado_por?: string
+          encerrado_em?: string | null
+          id?: string
+          modalidade: string
+          nao_lidas_admin?: number
+          nao_lidas_cliente?: number
+          observacoes?: string
+          revogado?: boolean
+          status?: string
+          token_hash: string
+          ultima_atividade?: string
+          ultima_mensagem?: string
+        }
+        Update: {
+          cliente_nome?: string
+          cliente_telefone?: string
+          created_at?: string
+          criado_por?: string
+          encerrado_em?: string | null
+          id?: string
+          modalidade?: string
+          nao_lidas_admin?: number
+          nao_lidas_cliente?: number
+          observacoes?: string
+          revogado?: boolean
+          status?: string
+          token_hash?: string
+          ultima_atividade?: string
+          ultima_mensagem?: string
+        }
+        Relationships: []
+      }
       chat_conversations: {
         Row: {
           created_at: string
@@ -861,6 +955,43 @@ export type Database = {
           votos: number
         }[]
       }
+      atd_alterar: {
+        Args: { _acao: string; _id: string; _operador: string }
+        Returns: undefined
+      }
+      atd_criar_exclusivo: {
+        Args: {
+          _nome: string
+          _observacoes?: string
+          _operador: string
+          _telefone?: string
+        }
+        Returns: Json
+      }
+      atd_enviar_admin: {
+        Args: { _id: string; _mensagem: string; _operador: string }
+        Returns: undefined
+      }
+      atd_enviar_cliente: {
+        Args: { _mensagem: string; _token: string }
+        Returns: undefined
+      }
+      atd_hash: { Args: { _token: string }; Returns: string }
+      atd_iniciar_publico: {
+        Args: { _nome: string; _telefone?: string }
+        Returns: Json
+      }
+      atd_listar: { Args: { _operador: string }; Returns: Json }
+      atd_mensagens: { Args: { _id: string; _operador: string }; Returns: Json }
+      atd_novo_token: { Args: Record<PropertyKey, never>; Returns: string }
+      atd_operador: { Args: { _operador: string }; Returns: string }
+      atd_regerar_link: {
+        Args: { _id: string; _operador: string }
+        Returns: Json
+      }
+      atd_sala: { Args: { _token: string }; Returns: Json }
+      atd_tocar: { Args: { _id: string }; Returns: undefined }
+      atd_validar_texto: { Args: { _t: string }; Returns: string }
       cancelar_habilitacao: {
         Args: { _eleitor_id: string }
         Returns: undefined
