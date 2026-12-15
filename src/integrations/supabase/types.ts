@@ -23,6 +23,7 @@ export type Database = {
           title: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           icon_url?: string | null
@@ -46,19 +47,20 @@ export type Database = {
           id: string
           key: string
           updated_at: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           id?: string
           key: string
           updated_at?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           id?: string
           key?: string
           updated_at?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -77,6 +79,7 @@ export type Database = {
           name: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           can_deactivate_products?: boolean | null
           can_delete_lots?: boolean | null
@@ -113,6 +116,7 @@ export type Database = {
           id: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -136,6 +140,7 @@ export type Database = {
           user_id: string | null
           user_name: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id?: string | null
           created_at?: string | null
@@ -180,6 +185,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           created_at?: string
@@ -222,6 +228,7 @@ export type Database = {
           ordem: number
           setor: string
         }
+        ComputedFields: never
         Insert: {
           cargo?: string
           created_at?: string
@@ -271,6 +278,7 @@ export type Database = {
           status: string
           votou_em: string | null
         }
+        ComputedFields: never
         Insert: {
           cabine?: string
           chave?: string
@@ -316,6 +324,7 @@ export type Database = {
           id: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           candidato_id?: string | null
           eleicao_id: string
@@ -362,6 +371,7 @@ export type Database = {
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data_fim?: string | null
@@ -405,6 +415,7 @@ export type Database = {
           meta_total: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           ano: number
           created_at?: string | null
@@ -431,6 +442,7 @@ export type Database = {
           peso: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           dia_semana: number
@@ -456,6 +468,7 @@ export type Database = {
           percentual: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string | null
@@ -483,6 +496,7 @@ export type Database = {
           setor_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           data?: string
@@ -524,6 +538,7 @@ export type Database = {
           status: Database["public"]["Enums"]["lot_status"] | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           barcode: string
           created_at?: string | null
@@ -582,6 +597,7 @@ export type Database = {
           sector: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           alert_days?: number | null
           barcode: string
@@ -622,6 +638,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -644,6 +661,7 @@ export type Database = {
           observacao: string
           sorteio_id: string
         }
+        ComputedFields: never
         Insert: {
           comprador_nome: string
           comprador_telefone?: string
@@ -684,6 +702,7 @@ export type Database = {
           sorteio_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           comprador_nome: string
           comprador_telefone: string
@@ -726,7 +745,7 @@ export type Database = {
           ganhador_2_numero: number | null
           ganhador_3_nome: string | null
           ganhador_3_numero: number | null
-          ganhadores_lista: Json
+          ganhadores_lista: NonNullable<Json>
           id: string
           imagem_url: string | null
           nome: string
@@ -737,13 +756,14 @@ export type Database = {
           premio1: string
           premio2: string
           premio3: string
-          premios_lista: Json
+          premios_lista: NonNullable<Json>
           regras: string
           sorteado_em: string | null
           status: string
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descricao?: string
@@ -753,7 +773,7 @@ export type Database = {
           ganhador_2_numero?: number | null
           ganhador_3_nome?: string | null
           ganhador_3_numero?: number | null
-          ganhadores_lista?: Json
+          ganhadores_lista?: NonNullable<Json>
           id?: string
           imagem_url?: string | null
           nome: string
@@ -764,7 +784,7 @@ export type Database = {
           premio1: string
           premio2?: string
           premio3?: string
-          premios_lista?: Json
+          premios_lista?: NonNullable<Json>
           regras?: string
           sorteado_em?: string | null
           status?: string
@@ -780,7 +800,7 @@ export type Database = {
           ganhador_2_numero?: number | null
           ganhador_3_nome?: string | null
           ganhador_3_numero?: number | null
-          ganhadores_lista?: Json
+          ganhadores_lista?: NonNullable<Json>
           id?: string
           imagem_url?: string | null
           nome?: string
@@ -791,7 +811,7 @@ export type Database = {
           premio1?: string
           premio2?: string
           premio3?: string
-          premios_lista?: Json
+          premios_lista?: NonNullable<Json>
           regras?: string
           sorteado_em?: string | null
           status?: string
@@ -806,6 +826,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
