@@ -15,6 +15,8 @@ import DetalheProduto from "./pages/DetalheProduto";
 import LotesAtivos from "./pages/LotesAtivos";
 import ValidadesCriticas from "./pages/ValidadesCriticas";
 import ChatGlobal from "./pages/ChatGlobal";
+import CentralAtendimentos from "./pages/CentralAtendimentos";
+import AtendimentoPublico from "./pages/AtendimentoPublico";
 import Configuracoes from "./pages/Configuracoes";
 import AdminLogin from "./pages/AdminLogin";
 import AdminPanel from "./pages/AdminPanel";
@@ -75,6 +77,9 @@ const App = () => {
                 <Route path="/lotes-ativos" element={<LotesAtivos />} />
                 <Route path="/validades-criticas" element={<ValidadesCriticas />} />
                 <Route path="/chat" element={<ChatGlobal />} />
+                <Route path="/chat/atendimentos" element={<CentralAtendimentos />} />
+                <Route path="/atendimento" element={<AtendimentoPublico />} />
+                <Route path="/atendimento/sala" element={<AtendimentoPublico />} />
                 <Route path="/configuracoes" element={<Configuracoes />} />
                 <Route path="/admin-login" element={<AdminLogin />} />
                 <Route path="/admin" element={<AdminPanel />} />

@@ -117,6 +117,11 @@ const ChatList = ({ onSelectConversation, onCreatePrivate }: ChatListProps) => {
         </Button>
       </header>
 
+      <div className="px-4 pt-4">
+        <Button onClick={() => navigate('/chat/atendimentos')} variant="outline" className="w-full">
+          <MessageCircle className="w-4 h-4" /> Central de Atendimentos
+        </Button>
+      </div>
       {/* Lista de conversas */}
       <div className="flex-1 p-4 space-y-3">
         {loading ? (

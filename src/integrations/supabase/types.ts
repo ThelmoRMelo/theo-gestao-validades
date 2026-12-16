@@ -149,6 +149,22 @@ export type Database = {
           },
         ]
       }
+      atendimento_operadores: {
+        Row: {
+          ativo: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          user_id: string
+        }
+        Update: {
+          ativo?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       atendimentos: {
         Row: {
           cliente_nome: string
@@ -959,6 +975,20 @@ export type Database = {
         Args: { _acao: string; _id: string; _operador: string }
         Returns: undefined
       }
+      atd_buscar: {
+        Args: {
+          _busca?: string
+          _modalidade?: string
+          _operador: string
+          _pagina?: number
+          _status?: string
+        }
+        Returns: Json
+      }
+      atd_consultar_sala: {
+        Args: { _pagina?: number; _token: string }
+        Returns: Json
+      }
       atd_criar_exclusivo: {
         Args: {
           _nome: string
@@ -977,6 +1007,10 @@ export type Database = {
         Returns: undefined
       }
       atd_hash: { Args: { _token: string }; Returns: string }
+      atd_historico: {
+        Args: { _id: string; _operador: string; _pagina?: number }
+        Returns: Json
+      }
       atd_iniciar_publico: {
         Args: { _nome: string; _telefone?: string }
         Returns: Json
