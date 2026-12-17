@@ -38,7 +38,7 @@ export default function AtendimentoPublico() {
           <Button className="w-full" type="submit" disabled={iniciar.isPending}>{iniciar.isPending ? 'Iniciando…' : 'Iniciar atendimento'}</Button>
           <p className="text-xs text-muted-foreground flex gap-2"><ShieldCheck className="h-4 w-4 shrink-0"/>Não é necessário criar uma conta. Guarde o link da sua sala e não o compartilhe com terceiros.</p>
         </form>
-      </div> : !valida ? <p role="alert" className="p-6">Link de atendimento inválido ou revogado.</p> : conversa.isError ? <div role="alert" className="p-6 space-y-4"><p>{conversa.error.message}</p><Button variant="outline" onClick={() => conversa.refetch()}>Tentar novamente</Button></div> : !conversa.data ? <p role="status" className="p-6">Carregando conversa…</p> : <ConversaAtendimento visitante mensagens={conversa.data.mensagens} encerrado={conversa.data.status === 'encerrado'} pendente={enviar.isPending} onEnviar={texto => enviar.mutateAsync(texto)} total={conversa.data.total} pagina={pagina} onPagina={setPagina} />}
+      </div> : !valida ? <p role="alert" className="p-6">Link de atendimento inválido ou revogado.</p> : conversa.isError ? <div role="alert" className="p-6 space-y-4"><p>{conversa.error.message}</p><Button variant="outline" onClick={() => conversa.refetch()}>Tentar novamente</Button></div> : !conversa.data ? <p role="status" className="p-6">Carregando conversa…</p> : <ConversaAtendimento visitante token={token} mensagens={conversa.data.mensagens} encerrado={conversa.data.status === 'encerrado'} pendente={enviar.isPending} onEnviar={texto => enviar.mutateAsync(texto)} total={conversa.data.total} pagina={pagina} onPagina={setPagina} />}
     </div>
   </main>;
 }

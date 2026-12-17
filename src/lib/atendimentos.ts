@@ -6,7 +6,7 @@ export interface Atendimento {
   revogado: boolean; nao_lidas: number; ultima_mensagem: string; ultima_atividade: string; created_at: string;
 }
 export interface MensagemAtendimento {
-  id: string; remetente_tipo: 'cliente' | 'admin' | 'sistema'; remetente_nome: string;
+  id: string; remetente_id?: string; remetente_tipo: 'cliente' | 'admin' | 'sistema'; remetente_nome: string;
   mensagem: string; lida: boolean; created_at: string;
 }
 export interface HistoricoAtendimento { total: number; mensagens: MensagemAtendimento[] }

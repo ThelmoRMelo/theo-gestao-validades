@@ -117,6 +117,7 @@ export type Database = {
           id: string
           lida: boolean
           mensagem: string
+          remetente_id: string | null
           remetente_nome: string
           remetente_tipo: string
         }
@@ -127,6 +128,7 @@ export type Database = {
           id?: string
           lida?: boolean
           mensagem: string
+          remetente_id?: string | null
           remetente_nome?: string
           remetente_tipo: string
         }
@@ -136,6 +138,7 @@ export type Database = {
           id?: string
           lida?: boolean
           mensagem?: string
+          remetente_id?: string | null
           remetente_nome?: string
           remetente_tipo?: string
         }
@@ -742,6 +745,25 @@ export type Database = {
           },
         ]
       }
+      profiles: {
+        Row: {
+          foto_path: string | null
+          id: string
+          nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          foto_path?: string | null
+          id: string
+          nome?: string
+        }
+        Update: {
+          foto_path?: string | null
+          id?: string
+          nome?: string
+        }
+        Relationships: []
+      }
       sectors: {
         Row: {
           created_at: string | null
@@ -1006,6 +1028,10 @@ export type Database = {
         Args: { _mensagem: string; _token: string }
         Returns: undefined
       }
+      atd_foto_path: {
+        Args: { _remetente: string; _token: string }
+        Returns: string
+      }
       atd_hash: { Args: { _token: string }; Returns: string }
       atd_historico: {
         Args: { _id: string; _operador: string; _pagina?: number }
@@ -1024,6 +1050,10 @@ export type Database = {
         Returns: Json
       }
       atd_sala: { Args: { _token: string }; Returns: Json }
+      atd_salvar_perfil: {
+        Args: { _foto_path?: string; _nome: string }
+        Returns: undefined
+      }
       atd_tocar: { Args: { _id: string }; Returns: undefined }
       atd_validar_texto: { Args: { _t: string }; Returns: string }
       cancelar_habilitacao: {

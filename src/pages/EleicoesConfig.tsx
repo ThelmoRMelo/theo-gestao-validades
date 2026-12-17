@@ -41,7 +41,7 @@ export default function EleicoesConfig() {
     try {
       const id = await salvarEleicao({ ...valid.data, id: form.id } as Partial<Eleicao> & { titulo: string });
       const saved = await obterEleicao(id);
-      await refresh(); setForm(saved ?? { ...valid.data, id });
+      await refresh(); setForm(saved ?? { ...valid.data, id, titulo: valid.data.titulo ?? form.titulo });
       toast.success('Eleição salva.');
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Não foi possível salvar.'); }
     finally { setSaving(false); }

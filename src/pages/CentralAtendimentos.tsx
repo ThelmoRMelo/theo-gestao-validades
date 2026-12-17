@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import ConversaAtendimento from '@/components/atendimentos/ConversaAtendimento';
+import PerfilAtendente from '@/components/atendimentos/PerfilAtendente';
 import { alterarAtendimento, buscarAtendimentos, criarExclusivo, enviarAtendente, historicoAtendimento, linkAtendimento, regerarLink, statusAtendimento } from '@/lib/atendimentos';
 
 export default function CentralAtendimentos() {
@@ -96,6 +97,7 @@ export default function CentralAtendimentos() {
           <Button className="w-full" disabled={login.isPending}>{login.isPending ? 'Entrando…' : 'Entrar na central'}</Button>
         </form>
       </div> : autorizado.isLoading ? <p role="status">Verificando autorização…</p> : autorizado.isError ? <p role="alert">Não foi possível verificar sua autorização. <Button variant="link" onClick={() => autorizado.refetch()}>Tentar novamente</Button></p> : !autorizado.data ? <div role="alert" className="glass-card p-6">Esta conta ainda não está autorizada a administrar a Central. O responsável pelo projeto precisa liberar o acesso.</div> : <>
+        <PerfilAtendente operador={operador} />
         <section className="glass-card p-4 flex gap-2 flex-wrap items-center">
           <Button onClick={() => setNovo(true)}><Plus/> Atendimento exclusivo</Button>
           <Button variant="outline" onClick={() => copiar(linkAtendimento())}><Copy/> Copiar link público</Button>

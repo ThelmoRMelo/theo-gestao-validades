@@ -64,6 +64,13 @@
       "when": 1797385585253,
       "tag": "0008_atendimentos_autorizacao_e_paginacao",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797492734603,
+      "tag": "0009_atendimentos_perfis",
+      "breakpoints": true
     }
   ]
 }
