@@ -17,6 +17,7 @@ import ValidadesCriticas from "./pages/ValidadesCriticas";
 import ChatGlobal from "./pages/ChatGlobal";
 import CentralAtendimentos from "./pages/CentralAtendimentos";
 import AtendimentoPublico from "./pages/AtendimentoPublico";
+import { IdentidadeAtendimento } from '@/components/atendimentos/InstalarAtendimento';
 import Configuracoes from "./pages/Configuracoes";
 import AdminLogin from "./pages/AdminLogin";
 import AdminPanel from "./pages/AdminPanel";
@@ -39,8 +40,9 @@ import ModuloEmPreparacao from "./pages/ModuloEmPreparacao";
 const queryClient = new QueryClient();
 
 const App = () => {
-  const [showSplash, setShowSplash] = useState(true);
-  const [isFirstLoad, setIsFirstLoad] = useState(true);
+  const atendimentoInicial = /^\/atendimento(?:\/|$)/.test(window.location.pathname);
+  const [showSplash, setShowSplash] = useState(!atendimentoInicial);
+  const [isFirstLoad, setIsFirstLoad] = useState(!atendimentoInicial);
 
   useEffect(() => {
     const hasSeenSplash = sessionStorage.getItem('hasSeenSplash');
@@ -58,6 +60,7 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+        <IdentidadeAtendimento />
         <TooltipProvider>
           <AppProvider>
             <Toaster />

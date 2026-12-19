@@ -1,4 +1,5 @@
 # Central de Atendimentos
+- [x] Preparar e verificar mini-app Atendimento ThéoGestão com ícone neon e instalação opcional separada da gestão (navegador mobile/desktop; instalação física depende da publicação e navegador).
 - [x] Criar estrutura isolada e acesso por tokens, sem alterar Chat interno.
 - [x] Proteger operações da equipe por conta autenticada autorizada.
 - [x] Implementar recepção, sala pública e painel administrativo de texto.

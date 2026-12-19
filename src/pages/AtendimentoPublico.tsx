@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MessageCircle, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import ConversaAtendimento from '@/components/atendimentos/ConversaAtendimento';
+import InstalarAtendimento from '@/components/atendimentos/InstalarAtendimento';
 import { consultarSala, enviarVisitante, iniciarAtendimento, statusAtendimento } from '@/lib/atendimentos';
 
 export default function AtendimentoPublico() {
@@ -27,8 +28,9 @@ export default function AtendimentoPublico() {
   return <main className="min-h-dvh bg-background text-foreground flex flex-col items-center p-3 sm:p-6">
     <div className="w-full max-w-3xl rounded-2xl border border-primary/20 bg-card shadow-xl flex flex-col overflow-hidden h-[calc(100dvh-1.5rem)] sm:h-[calc(100dvh-3rem)]">
       <header className="p-4 sm:p-5 border-b border-border flex gap-3 items-center bg-primary/10">
-        <div className="rounded-xl bg-primary/20 p-3"><MessageCircle className="text-primary h-6 w-6" /></div>
-        <div><h1 className="font-display font-bold text-lg">Atendimento TheoGestão</h1><p className="text-xs text-muted-foreground">{conversa.data ? `${conversa.data.cliente_nome} · ${statusAtendimento[conversa.data.status]}` : 'Um espaço para conversar com nossa equipe'}</p></div>
+        <img src="/atendimento-192.png" alt="" className="w-12 h-12 rounded-xl shrink-0" />
+        <div className="min-w-0 flex-1"><h1 className="font-display font-bold text-base sm:text-lg">Atendimento ThéoGestão</h1><p className="text-xs text-muted-foreground">{conversa.data ? `${conversa.data.cliente_nome} · ${statusAtendimento[conversa.data.status]}` : 'Um espaço para conversar com nossa equipe'}</p></div>
+        <InstalarAtendimento />
       </header>
       {!sala ? <div className="flex-1 flex flex-col justify-center items-center p-6">
         <form onSubmit={e => { e.preventDefault(); iniciar.mutate(); }} className="w-full max-w-sm space-y-5">
