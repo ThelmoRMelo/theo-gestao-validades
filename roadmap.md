@@ -6,3 +6,6 @@
 - [x] Autorizar conta confirmada francistelmor@gmail.com como operador da Central.
 - [x] Remover conversas, mensagens, perfil e autorização dos testes automatizados anteriores.
 - [ ] Incluir perfis com nome e foto dos atendentes.
+
+# Segurança — achados selecionados
+- [ ] Corrigir exclusivamente os 25 achados selecionados de acesso a dados e arquivos — aguardando confirmação para exigir contas autorizadas nas operações internas, preservando páginas públicas e o fluxo offline-first.
