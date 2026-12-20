@@ -5,3 +5,5 @@
 - Support operator permissions come only from protected atendimento_operadores keyed by verified auth.uid(); local app IDs and user-editable profiles never grant access.
 - Visitor support refreshes use token-scoped RPC polling; private staff broadcasts carry no content, and private profile photos require conversation-token authorization before signing.
 - Customer support installability is manifest-only with a separate stable identity and /atendimento/ scope; select its manifest before browser discovery and never put conversation tokens in manifests or persistent browser storage.
+
+- Test offline-first chat rules with Vitest, jsdom and fake-indexeddb; mock the Cloud client so automated tests cannot modify live conversations.

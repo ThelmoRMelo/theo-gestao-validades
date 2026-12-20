@@ -34,6 +34,7 @@ export async function syncPendingChatData(): Promise<void> {
   console.log('🔄 Sincronizando chat pendente...');
 
   try {
+    await syncDeletedConversations();
     const pendingMessages = await chatDb.getPendingMessages();
     
     for (const msg of pendingMessages) {
@@ -241,16 +242,20 @@ export async function createPrivateConversation(
 export async function deleteConversation(conversationId: string): Promise<void> {
   await chatDb.deleteConversation(conversationId);
 
-  if (isOnline) {
-    try {
-      await supabase
-        .from('chat_conversations')
-        .delete()
-        .eq('id', conversationId);
-    } catch (error) {
-      console.error('Erro ao deletar conversa:', error);
-    }
+  await syncDeletedConversations();
+}
+
+async function syncDeletedConversations(): Promise<void> {
+  if (!isOnline) return;
+  for (const id of await chatDb.getDeletedConversationIds()) {
+    const { error } = await supabase.from('chat_conversations').delete().eq('id', id);
+    if (error) console.error('Exclusão local mantida; sincronização pendente:', error);
   }
+}
+
+export async function clearAllConversations(ids: string[]): Promise<void> {
+  for (const id of ids) await chatDb.deleteConversation(id);
+  await syncDeletedConversations();
 }
 
 // ═══ DOWNLOAD DO CLOUD ═══
@@ -258,6 +263,7 @@ export async function downloadChatFromCloud(): Promise<void> {
   if (!isOnline) return;
 
   try {
+    await syncDeletedConversations();
     // Download conversas
     const { data: conversations } = await supabase
       .from('chat_conversations')
@@ -323,7 +329,7 @@ export async function forceResync(conversationId: string): Promise<void> {
 
   try {
     // Limpar mensagens locais
-    await chatDb.clearConversationHistory(conversationId);
+    await chatDb.clearConversationHistory(conversationId, false);
 
     // Baixar do cloud
     const { data: messages } = await supabase
@@ -394,8 +400,7 @@ export function subscribeToChatRealtime(
             pending_sync: false,
           };
 
-          await chatDb.saveMessage(newMsg);
-          onNewMessage(newMsg);
+          if (await chatDb.saveMessage(newMsg)) onNewMessage(newMsg);
         }
       }
     )
@@ -432,8 +437,7 @@ export function subscribeToChatRealtime(
             pending_sync: false,
           };
 
-          await chatDb.saveMessage(updatedMsg);
-          onMessageUpdate(updatedMsg);
+          if (await chatDb.saveMessage(updatedMsg)) onMessageUpdate(updatedMsg);
         }
       }
     )

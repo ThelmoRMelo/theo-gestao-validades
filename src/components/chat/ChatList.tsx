@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, MessageCircle, Users, Plus, Globe } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Users, Plus, Globe, Trash2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useApp } from '@/contexts/AppContext';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '@/components/ui/alert-dialog';
 import * as chatDb from '@/lib/chatDb';
 import * as chatSync from '@/lib/chatSync';
 import type { ChatConversation, ChatParticipant } from '@/lib/chatDb';
@@ -25,14 +26,21 @@ const ChatList = ({ onSelectConversation, onCreatePrivate }: ChatListProps) => {
   const { user, isOnline } = useApp();
   const [conversations, setConversations] = useState<ConversationWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
+  const loadVersion = useRef(0);
+  const [deleteTarget, setDeleteTarget] = useState<ConversationWithDetails | 'all' | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    let active = true;
     loadConversations();
+    chatSync.downloadChatFromCloud().then(() => { if (active) loadConversations(); });
+    return () => { active = false; };
   }, [user]);
 
   const loadConversations = async () => {
     if (!user) return;
     
+    const version = ++loadVersion.current;
     setLoading(true);
     
     try {
@@ -64,11 +72,32 @@ const ChatList = ({ onSelectConversation, onCreatePrivate }: ChatListProps) => {
         });
       }
 
-      setConversations(convList);
+      if (version === loadVersion.current) setConversations(convList);
     } catch (error) {
       console.error('Erro ao carregar conversas:', error);
     } finally {
-      setLoading(false);
+      if (version === loadVersion.current) setLoading(false);
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget || deleting) return;
+    ++loadVersion.current;
+    setDeleting(true);
+    try {
+      if (deleteTarget === 'all') {
+        await chatSync.clearAllConversations(conversations.map(c => c.id));
+      } else {
+        await chatSync.deleteConversation(deleteTarget.id);
+      }
+      await loadConversations();
+      setDeleteTarget(null);
+      toast.success('Histórico removido deste dispositivo');
+    } catch (error) {
+      console.error('Erro ao excluir histórico:', error);
+      toast.error('Não foi possível concluir a exclusão. Tente novamente.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -108,6 +137,17 @@ const ChatList = ({ onSelectConversation, onCreatePrivate }: ChatListProps) => {
           </p>
         </div>
         <Button
+          onClick={() => setDeleteTarget('all')}
+          aria-label="Limpar todas as conversas"
+          disabled={loading || deleting || conversations.length === 0}
+          variant="ghost"
+          size="icon"
+          className="shrink-0 text-primary-foreground hover:bg-primary-foreground/20"
+        >
+          <Trash2 className="w-5 h-5" />
+        </Button>
+        <Button
+          aria-label="Nova conversa"
           onClick={onCreatePrivate}
           variant="ghost"
           size="icon"
@@ -122,6 +162,27 @@ const ChatList = ({ onSelectConversation, onCreatePrivate }: ChatListProps) => {
           <MessageCircle className="w-4 h-4" /> Central de Atendimentos
         </Button>
       </div>
+      <AlertDialog open={deleteTarget !== null} onOpenChange={open => { if (!open && !deleting) setDeleteTarget(null); }}>
+        <AlertDialogContent className="w-[calc(100%-2rem)] rounded-xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{deleteTarget === 'all' ? 'Limpar todas as conversas?' : deleteTarget?.type === 'global' ? 'Limpar histórico do Chat Global?' : 'Excluir conversa?'}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteTarget === 'all'
+                ? 'As conversas privadas desta lista serão removidas e sua exclusão será enviada à nuvem quando houver conexão. O histórico do Chat Global será limpo somente neste dispositivo; o canal continuará disponível.'
+                : deleteTarget?.type === 'global'
+                  ? 'As mensagens anteriores serão removidas deste dispositivo. O canal continuará disponível para novas mensagens; o histórico de outras pessoas não será apagado.'
+                  : 'A conversa e suas mensagens serão removidas deste dispositivo. A exclusão da conversa também será enviada à nuvem quando houver conexão.'}
+              {' '}Esta ação não pode ser desfeita neste dispositivo.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction disabled={deleting} onClick={event => { event.preventDefault(); void confirmDelete(); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {deleting ? 'Excluindo...' : 'Confirmar exclusão'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {/* Lista de conversas */}
       <div className="flex-1 p-4 space-y-3">
         {loading ? (
@@ -130,15 +191,18 @@ const ChatList = ({ onSelectConversation, onCreatePrivate }: ChatListProps) => {
           </div>
         ) : (
           conversations.map((conv, index) => (
-            <motion.button
+            <motion.div
               key={conv.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
-              onClick={() => onSelectConversation(conv.id, conv.type, getConversationTitle(conv))}
-              className="w-full glass-card p-4 flex items-center gap-4 hover:bg-muted/50 transition-colors text-left"
+              className="w-full glass-card flex items-center gap-1 overflow-hidden"
             >
-              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
+              <button
+                onClick={() => onSelectConversation(conv.id, conv.type, getConversationTitle(conv))}
+                className="flex flex-1 min-w-0 items-center gap-4 p-4 text-left hover:bg-muted/50 transition-colors"
+              >
+              <div className="w-12 h-12 shrink-0 rounded-full bg-muted flex items-center justify-center">
                 {getConversationIcon(conv)}
               </div>
               
@@ -158,7 +222,18 @@ const ChatList = ({ onSelectConversation, onCreatePrivate }: ChatListProps) => {
                   </span>
                 </div>
               )}
-            </motion.button>
+              </button>
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled={deleting}
+                aria-label={conv.type === 'global' ? 'Limpar histórico do Chat Global' : `Excluir conversa com ${getConversationTitle(conv)}`}
+                onClick={() => setDeleteTarget(conv)}
+                className="shrink-0 mr-2 text-destructive hover:text-destructive"
+              >
+                <Trash2 className="w-5 h-5" />
+              </Button>
+            </motion.div>
           ))
         )}
 

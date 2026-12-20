@@ -10,3 +10,7 @@
 
 # Segurança — achados selecionados
 - [ ] Corrigir exclusivamente os 25 achados selecionados de acesso a dados e arquivos — aguardando confirmação para exigir contas autorizadas nas operações internas, preservando páginas públicas e o fluxo offline-first.
+
+# Exclusão no chat interno
+- [x] Adicionar lixeiras individuais e geral com confirmação.
+- [x] Impedir restauração do histórico excluído e verificar no navegador mobile/desktop e em testes isolados (nuvem simulada).

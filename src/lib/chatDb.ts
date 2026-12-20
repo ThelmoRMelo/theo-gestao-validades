@@ -41,6 +41,10 @@ export interface ChatMessage {
 
 // ═══ SCHEMA DO BANCO DE CHAT ═══
 interface ChatDBSchema extends DBSchema {
+  chat_history_state: {
+    key: string;
+    value: { id: string; deleted?: boolean; cleared_at?: string };
+  };
   chat_conversations: {
     key: string;
     value: ChatConversation;
@@ -66,7 +70,7 @@ interface ChatDBSchema extends DBSchema {
 }
 
 const CHAT_DB_NAME = 'gestao-validades-chat-db';
-const CHAT_DB_VERSION = 1;
+const CHAT_DB_VERSION = 2;
 
 let chatDbInstance: IDBPDatabase<ChatDBSchema> | null = null;
 
@@ -76,6 +80,9 @@ export async function initChatDB(): Promise<IDBPDatabase<ChatDBSchema>> {
 
   chatDbInstance = await openDB<ChatDBSchema>(CHAT_DB_NAME, CHAT_DB_VERSION, {
     upgrade(db) {
+      if (!db.objectStoreNames.contains("chat_history_state")) {
+        db.createObjectStore("chat_history_state", { keyPath: "id" });
+      }
       // Conversations
       if (!db.objectStoreNames.contains('chat_conversations')) {
         const convStore = db.createObjectStore('chat_conversations', { keyPath: 'id' });
@@ -137,27 +144,26 @@ export async function getPrivateConversations(): Promise<ChatConversation[]> {
 
 export async function saveConversation(conversation: ChatConversation): Promise<void> {
   const db = await initChatDB();
-  await db.put('chat_conversations', conversation);
+  const tx = db.transaction(['chat_conversations', 'chat_history_state'], 'readwrite');
+  const state = await tx.objectStore('chat_history_state').get(conversation.id);
+  if (!state?.deleted) await tx.objectStore('chat_conversations').put(conversation);
+  await tx.done;
 }
 
 export async function deleteConversation(id: string): Promise<void> {
   const db = await initChatDB();
   
-  // Deletar todas as mensagens da conversa
-  const messages = await db.getAllFromIndex('chat_messages', 'by-conversation', id);
-  const tx = db.transaction(['chat_messages', 'chat_participants', 'chat_conversations'], 'readwrite');
-  
-  for (const msg of messages) {
-    await tx.objectStore('chat_messages').delete(msg.id);
+  if (id === GLOBAL_CONVERSATION_ID) {
+    await clearConversationHistory(id);
+    return;
   }
-  
-  // Deletar participantes
-  const participants = await db.getAllFromIndex('chat_participants', 'by-conversation', id);
-  for (const part of participants) {
-    await tx.objectStore('chat_participants').delete(part.id);
-  }
-  
-  // Deletar conversa
+  // Read and remove through one transaction so it cannot close between awaits.
+  const tx = db.transaction(['chat_messages', 'chat_participants', 'chat_conversations', 'chat_history_state'], 'readwrite');
+  await tx.objectStore('chat_history_state').put({ id, deleted: true });
+  const messages = await tx.objectStore('chat_messages').index('by-conversation').getAll(id);
+  for (const msg of messages) await tx.objectStore('chat_messages').delete(msg.id);
+  const participants = await tx.objectStore('chat_participants').index('by-conversation').getAll(id);
+  for (const part of participants) await tx.objectStore('chat_participants').delete(part.id);
   await tx.objectStore('chat_conversations').delete(id);
   await tx.done;
 }
@@ -183,7 +189,10 @@ export async function getConversationsByUser(userId: string): Promise<ChatConver
 
 export async function saveParticipant(participant: ChatParticipant): Promise<void> {
   const db = await initChatDB();
-  await db.put('chat_participants', participant);
+  const tx = db.transaction(['chat_participants', 'chat_history_state'], 'readwrite');
+  const state = await tx.objectStore('chat_history_state').get(participant.conversation_id);
+  if (!state?.deleted) await tx.objectStore('chat_participants').put(participant);
+  await tx.done;
 }
 
 export async function findPrivateConversation(userId1: string, userId2: string): Promise<ChatConversation | undefined> {
@@ -217,9 +226,14 @@ export async function getMessage(id: string): Promise<ChatMessage | undefined> {
   return db.get('chat_messages', id);
 }
 
-export async function saveMessage(message: ChatMessage): Promise<void> {
+export async function saveMessage(message: ChatMessage): Promise<boolean> {
   const db = await initChatDB();
-  await db.put('chat_messages', message);
+  const tx = db.transaction(['chat_messages', 'chat_history_state'], 'readwrite');
+  const state = await tx.objectStore('chat_history_state').get(message.conversation_id);
+  const allowed = !state?.deleted && (!state?.cleared_at || message.created_at > state.cleared_at);
+  if (allowed) await tx.objectStore('chat_messages').put(message);
+  await tx.done;
+  return allowed;
 }
 
 export async function getPendingMessages(): Promise<ChatMessage[]> {
@@ -229,10 +243,7 @@ export async function getPendingMessages(): Promise<ChatMessage[]> {
 }
 
 export async function bulkSaveMessages(messages: ChatMessage[]): Promise<void> {
-  const db = await initChatDB();
-  const tx = db.transaction('chat_messages', 'readwrite');
-  await Promise.all(messages.map(m => tx.store.put(m)));
-  await tx.done;
+  for (const message of messages) await saveMessage(message);
 }
 
 export async function updateMessageReactions(id: string, reactions: Record<string, number>): Promise<void> {
@@ -257,14 +268,15 @@ export async function markMessageDeleted(id: string): Promise<void> {
   }
 }
 
-export async function clearConversationHistory(conversationId: string): Promise<void> {
+export async function clearConversationHistory(conversationId: string, remember = true): Promise<void> {
   const db = await initChatDB();
-  const messages = await db.getAllFromIndex('chat_messages', 'by-conversation', conversationId);
-  
-  const tx = db.transaction('chat_messages', 'readwrite');
-  for (const msg of messages) {
-    await tx.store.delete(msg.id);
+  const tx = db.transaction(['chat_messages', 'chat_history_state'], 'readwrite');
+  if (remember) {
+    const previous = await tx.objectStore('chat_history_state').get(conversationId);
+    await tx.objectStore('chat_history_state').put({ ...previous, id: conversationId, cleared_at: new Date().toISOString() });
   }
+  const messages = await tx.objectStore('chat_messages').index('by-conversation').getAll(conversationId);
+  for (const msg of messages) await tx.objectStore('chat_messages').delete(msg.id);
   await tx.done;
 }
 
@@ -283,4 +295,10 @@ export async function getUnreadCount(conversationId: string, lastReadAt?: string
     !m.deleted && 
     new Date(m.created_at) > new Date(lastReadAt)
   ).length;
+}
+
+// Durable local tombstones prevent downloads from resurrecting deleted cards.
+export async function getDeletedConversationIds(): Promise<string[]> {
+  const db = await initChatDB();
+  return (await db.getAll('chat_history_state')).filter(s => s.deleted).map(s => s.id);
 }

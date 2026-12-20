@@ -1,10 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ChatList from '@/components/chat/ChatList';
 import ChatRoom from '@/components/chat/ChatRoom';
 import UserSelect from '@/components/chat/UserSelect';
 import { GLOBAL_CONVERSATION_ID } from '@/lib/chatDb';
-import * as chatSync from '@/lib/chatSync';
 import { setLastReadGlobalTimestamp } from '@/lib/chatNotifications';
 import { useApp } from '@/contexts/AppContext';
 
@@ -19,11 +18,6 @@ const ChatGlobal = () => {
     type: 'global' | 'private';
     title: string;
   } | null>(null);
-
-  useEffect(() => {
-    // Baixar dados do cloud ao abrir
-    chatSync.downloadChatFromCloud();
-  }, []);
 
   const handleSelectConversation = (id: string, type: 'global' | 'private', title: string) => {
     setCurrentConversation({ id, type, title });
