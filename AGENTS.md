@@ -7,3 +7,7 @@
 - Customer support installability is manifest-only with a separate stable identity and /atendimento/ scope; select its manifest before browser discovery and never put conversation tokens in manifests or persistent browser storage.
 
 - Test offline-first chat rules with Vitest, jsdom and fake-indexeddb; mock the Cloud client so automated tests cannot modify live conversations.
+
+- Chat media use separate private buckets and tables for internal/support scopes; expose only media identifiers in legacy message rows because internal text policies are public.
+- Internal media permissions are protected per-conversation memberships keyed by verified Auth IDs, granted by existing authorized support operators; never derive them from local app IDs or legacy chat_participants.
+- Media uploads/downloads go through chat-midias Edge Function and token/Auth-validated RPCs, with bounded file validation and temporary signed URLs; keep storage paths, bearer tokens and signed URLs out of public message rows.

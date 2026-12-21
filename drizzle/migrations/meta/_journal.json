@@ -71,6 +71,13 @@
       "when": 1797492734603,
       "tag": "0009_atendimentos_perfis",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797811454294,
+      "tag": "0010_chat_media_foundation",
+      "breakpoints": true
     }
   ]
 }

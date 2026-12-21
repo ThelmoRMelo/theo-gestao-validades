@@ -116,6 +116,7 @@ export type Database = {
           created_at: string
           id: string
           lida: boolean
+          media_id: string | null
           mensagem: string
           remetente_id: string | null
           remetente_nome: string
@@ -127,6 +128,7 @@ export type Database = {
           created_at?: string
           id?: string
           lida?: boolean
+          media_id?: string | null
           mensagem: string
           remetente_id?: string | null
           remetente_nome?: string
@@ -137,6 +139,7 @@ export type Database = {
           created_at?: string
           id?: string
           lida?: boolean
+          media_id?: string | null
           mensagem?: string
           remetente_id?: string | null
           remetente_nome?: string
@@ -145,6 +148,72 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "atendimento_mensagens_atendimento_id_fkey"
+            columns: ["atendimento_id"]
+            isOneToOne: false
+            referencedRelation: "atendimentos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      atendimento_midias: {
+        Row: {
+          atendimento_id: string
+          autor_id: string | null
+          autor_token_hash: string | null
+          created_at: string
+          duracao: number | null
+          estado: string
+          expires_at: string
+          id: string
+          mime_type: string
+          nome: string
+          remetente_nome: string
+          remetente_tipo: string
+          storage_path: string
+          tamanho: number
+          tipo: string
+          validada: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          atendimento_id: string
+          autor_id?: string | null
+          autor_token_hash?: string | null
+          created_at?: string
+          duracao?: number | null
+          estado?: string
+          expires_at?: string
+          id?: string
+          mime_type: string
+          nome: string
+          remetente_nome: string
+          remetente_tipo: string
+          storage_path: string
+          tamanho: number
+          tipo: string
+          validada?: boolean
+        }
+        Update: {
+          atendimento_id?: string
+          autor_id?: string | null
+          autor_token_hash?: string | null
+          created_at?: string
+          duracao?: number | null
+          estado?: string
+          expires_at?: string
+          id?: string
+          mime_type?: string
+          nome?: string
+          remetente_nome?: string
+          remetente_tipo?: string
+          storage_path?: string
+          tamanho?: number
+          tipo?: string
+          validada?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atendimento_midias_atendimento_id_fkey"
             columns: ["atendimento_id"]
             isOneToOne: false
             referencedRelation: "atendimentos"
@@ -248,6 +317,7 @@ export type Database = {
           created_at: string | null
           deleted: boolean
           id: string
+          media_id: string | null
           message: string
           reactions: Json | null
           user_id: string | null
@@ -259,6 +329,7 @@ export type Database = {
           created_at?: string | null
           deleted?: boolean
           id?: string
+          media_id?: string | null
           message: string
           reactions?: Json | null
           user_id?: string | null
@@ -269,6 +340,7 @@ export type Database = {
           created_at?: string | null
           deleted?: boolean
           id?: string
+          media_id?: string | null
           message?: string
           reactions?: Json | null
           user_id?: string | null
@@ -287,6 +359,99 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "app_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_midia_membros: {
+        Row: {
+          conversation_id: string
+          nome: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          nome: string
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string
+          nome?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_midia_membros_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "chat_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_midias: {
+        Row: {
+          autor_id: string | null
+          autor_token_hash: string | null
+          conversation_id: string
+          created_at: string
+          duracao: number | null
+          estado: string
+          expires_at: string
+          id: string
+          mime_type: string
+          nome: string
+          remetente_nome: string
+          remetente_tipo: string
+          storage_path: string
+          tamanho: number
+          tipo: string
+          validada: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id?: string | null
+          autor_token_hash?: string | null
+          conversation_id: string
+          created_at?: string
+          duracao?: number | null
+          estado?: string
+          expires_at?: string
+          id?: string
+          mime_type: string
+          nome: string
+          remetente_nome: string
+          remetente_tipo: string
+          storage_path: string
+          tamanho: number
+          tipo: string
+          validada?: boolean
+        }
+        Update: {
+          autor_id?: string | null
+          autor_token_hash?: string | null
+          conversation_id?: string
+          created_at?: string
+          duracao?: number | null
+          estado?: string
+          expires_at?: string
+          id?: string
+          mime_type?: string
+          nome?: string
+          remetente_nome?: string
+          remetente_tipo?: string
+          storage_path?: string
+          tamanho?: number
+          tipo?: string
+          validada?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_midias_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "chat_conversations"
             referencedColumns: ["id"]
           },
         ]
@@ -1060,6 +1225,15 @@ export type Database = {
         Args: { _eleitor_id: string }
         Returns: undefined
       }
+      chat_midia_autorizar: {
+        Args: {
+          _conversa: string
+          _nome: string
+          _permitir?: boolean
+          _usuario: string
+        }
+        Returns: undefined
+      }
       check_user_role: {
         Args: {
           _local_user_id: string
@@ -1081,6 +1255,54 @@ export type Database = {
           _nome: string
         }
         Returns: Json
+      }
+      midia_autorizar: {
+        Args: {
+          _ambito: string
+          _conversa: string
+          _escrita: boolean
+          _token: string
+        }
+        Returns: undefined
+      }
+      midia_cancelar: {
+        Args: { _ambito: string; _id: string; _token?: string }
+        Returns: Json
+      }
+      midia_confirmar: {
+        Args: {
+          _ambito: string
+          _id: string
+          _legenda?: string
+          _token?: string
+        }
+        Returns: Json
+      }
+      midia_obter: {
+        Args: {
+          _ambito: string
+          _envio?: boolean
+          _id: string
+          _token?: string
+        }
+        Returns: Json
+      }
+      midia_preparar: {
+        Args: {
+          _ambito: string
+          _conversa: string
+          _duracao?: number
+          _mime: string
+          _nome: string
+          _tamanho: number
+          _tipo: string
+          _token?: string
+        }
+        Returns: Json
+      }
+      midia_validar: {
+        Args: { _ambito: string; _id: string }
+        Returns: undefined
       }
       normalizar_texto: { Args: { _t: string }; Returns: string }
       numeros_reservados: { Args: { _sorteio_id: string }; Returns: number[] }

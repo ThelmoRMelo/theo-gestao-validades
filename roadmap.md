@@ -14,3 +14,8 @@
 # Exclusão no chat interno
 - [x] Adicionar lixeiras individuais e geral com confirmação.
 - [x] Impedir restauração do histórico excluído e verificar no navegador mobile/desktop e em testes isolados (nuvem simulada).
+
+# Mídias nos dois chats
+- [ ] Preparar armazenamento privado e operações protegidas de imagem, áudio/voz e vídeo, preservando mensagens existentes.
+- [ ] Verificar limites, isolamento e envio protegido.
+- [ ] Concluir seletores, gravação, reprodução e fila offline — reservado ao Codex após esta etapa.
