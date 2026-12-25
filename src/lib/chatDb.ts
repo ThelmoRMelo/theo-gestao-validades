@@ -33,6 +33,7 @@ export interface ChatMessage {
   user_id: string;
   user_name: string;
   message: string;
+  media_id?: string | null;
   reactions: Record<string, number>;
   deleted: boolean;
   created_at: string;

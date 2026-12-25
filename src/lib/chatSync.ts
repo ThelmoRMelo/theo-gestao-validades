@@ -310,6 +310,7 @@ export async function downloadChatFromCloud(): Promise<void> {
         user_id: m.user_id || '',
         user_name: m.user_name,
         message: m.message,
+        media_id: m.media_id || null,
         reactions: (m.reactions as Record<string, number>) || {},
         deleted: m.deleted || false,
         created_at: m.created_at || new Date().toISOString(),
@@ -346,6 +347,7 @@ export async function forceResync(conversationId: string): Promise<void> {
         user_id: m.user_id || '',
         user_name: m.user_name,
         message: m.message,
+        media_id: m.media_id || null,
         reactions: (m.reactions as Record<string, number>) || {},
         deleted: m.deleted || false,
         created_at: m.created_at || new Date().toISOString(),
@@ -383,6 +385,7 @@ export function subscribeToChatRealtime(
             user_id: string | null;
             user_name: string;
             message: string;
+            media_id: string | null;
             reactions: Record<string, number> | null;
             deleted: boolean;
             created_at: string;
@@ -394,6 +397,7 @@ export function subscribeToChatRealtime(
             user_id: msg.user_id || '',
             user_name: msg.user_name,
             message: msg.message,
+            media_id: msg.media_id || null,
             reactions: msg.reactions || {},
             deleted: msg.deleted || false,
             created_at: msg.created_at,
@@ -420,6 +424,7 @@ export function subscribeToChatRealtime(
             user_id: string | null;
             user_name: string;
             message: string;
+            media_id: string | null;
             reactions: Record<string, number> | null;
             deleted: boolean;
             created_at: string;
@@ -431,6 +436,7 @@ export function subscribeToChatRealtime(
             user_id: msg.user_id || '',
             user_name: msg.user_name,
             message: msg.message,
+            media_id: msg.media_id || null,
             reactions: msg.reactions || {},
             deleted: msg.deleted || false,
             created_at: msg.created_at,

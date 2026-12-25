@@ -7,7 +7,7 @@ export interface Atendimento {
 }
 export interface MensagemAtendimento {
   id: string; remetente_id?: string; remetente_tipo: 'cliente' | 'admin' | 'sistema'; remetente_nome: string;
-  mensagem: string; lida: boolean; created_at: string;
+  mensagem: string; media_id?: string | null; lida: boolean; created_at: string;
 }
 export interface HistoricoAtendimento { total: number; mensagens: MensagemAtendimento[] }
 export interface SalaAtendimento extends HistoricoAtendimento {

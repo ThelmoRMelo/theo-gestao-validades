@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { User, MoreVertical, Trash2 } from 'lucide-react';
 import ReactionPicker from './ReactionPicker';
+import MediaBubbleContent from './MediaBubbleContent';
 import type { ChatMessage } from '@/lib/chatDb';
 
 interface MessageBubbleProps {
@@ -80,7 +81,8 @@ const MessageBubble = ({ message, isOwn, onReaction, onDelete, canDelete }: Mess
                 : 'glass-card rounded-tl-none'
             }`}
           >
-            <p className="text-sm whitespace-pre-wrap break-words">{message.message}</p>
+            {message.media_id && <div className="mb-2"><MediaBubbleContent mediaId={message.media_id} ambito="interno" /></div>}
+            {message.message && <p className="text-sm whitespace-pre-wrap break-words">{message.message}</p>}
             
             <div className={`flex items-center gap-1 mt-1 ${isOwn ? 'justify-end' : 'justify-start'}`}>
               <span className={`text-xs ${isOwn ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>

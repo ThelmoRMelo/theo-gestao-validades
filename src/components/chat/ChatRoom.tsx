@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Send, MessageCircle, Wifi, WifiOff, Bell, BellOff } from 'lucide-react';
+import { ArrowLeft, Send, MessageCircle, Wifi, WifiOff, Bell, BellOff, Paperclip } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useApp } from '@/contexts/AppContext';
 import { Button } from '@/components/ui/button';
@@ -8,8 +8,10 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import MessageBubble from './MessageBubble';
 import ChatSecretMenu from './ChatSecretMenu';
+import VoiceRecorder from './VoiceRecorder';
 import * as chatDb from '@/lib/chatDb';
 import * as chatSync from '@/lib/chatSync';
+import { prepararEEnviarMidia } from '@/lib/chatMediaClient';
 import { 
   requestChatNotificationPermission, 
   playMessageSound,
@@ -31,9 +33,11 @@ const ChatRoom = ({ conversationId, conversationType, title, onBack }: ChatRoomP
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
   const [showSecretMenu, setShowSecretMenu] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(getChatNotificationSettings().soundEnabled);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const mediaInputRef = useRef<HTMLInputElement>(null);
   
   // Para ativar menu secreto
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -109,6 +113,30 @@ const ChatRoom = ({ conversationId, conversationType, title, onBack }: ChatRoomP
       toast.error('Erro ao enviar mensagem');
     } finally {
       setIsSending(false);
+    }
+  };
+
+  const uploadMedia = async (file: File, duration?: number) => {
+    if (!user || !isOnline) throw new Error('Conecte-se à internet para enviar mídia.');
+    setIsUploadingMedia(true);
+    try {
+      await prepararEEnviarMidia('interno', conversationId, file, {
+        duracao: duration ?? null,
+        legenda: newMessage.trim() || undefined,
+      });
+      setNewMessage('');
+      toast.success('Mídia enviada.');
+    } finally {
+      setIsUploadingMedia(false);
+    }
+  };
+
+  const handleMediaFile = async (file?: File) => {
+    if (!file) return;
+    try {
+      await uploadMedia(file);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível enviar a mídia.');
     }
   };
 
@@ -283,23 +311,27 @@ const ChatRoom = ({ conversationId, conversationType, title, onBack }: ChatRoomP
             e.preventDefault();
             handleSend();
           }}
-          className="flex gap-3"
+          className="flex gap-2 sm:gap-3 items-center"
         >
+          <input ref={mediaInputRef} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" className="hidden" onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void handleMediaFile(file); }} />
+          <Button type="button" size="icon" variant="outline" aria-label="Anexar foto ou vídeo" title="Anexar foto ou vídeo" disabled={!isOnline || isUploadingMedia || isSending} onClick={() => mediaInputRef.current?.click()}><Paperclip className="h-4 w-4" /></Button>
+          <VoiceRecorder disabled={!isOnline || isUploadingMedia || isSending} onUpload={uploadMedia} />
           <Input
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             placeholder="Digite sua mensagem..."
             className="input-futuristic flex-1"
-            disabled={isSending}
+            disabled={isSending || isUploadingMedia}
           />
           <Button
             type="submit"
-            disabled={!newMessage.trim() || isSending}
+            disabled={!newMessage.trim() || isSending || isUploadingMedia}
             className="btn-neon px-4"
           >
             <Send className="w-5 h-5" />
           </Button>
         </form>
+        {isUploadingMedia && <p role="status" className="mt-2 text-center text-xs text-muted-foreground">Enviando mídia…</p>}
       </div>
 
       {/* Menu Secreto */}

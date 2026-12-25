@@ -135,7 +135,7 @@ export default function CentralAtendimentos() {
                   <Button size="sm" variant="ghost" disabled={regenerar.isPending} onClick={() => { if (window.confirm('Gerar novo link? O link anterior deixará de funcionar.')) regenerar.mutate(); }}>Gerar novo link</Button>
                 </div>
               </header>
-              {historico.isError ? <p role="alert" className="p-4">{historico.error.message}</p> : !historico.data ? <p role="status" className="p-4">Carregando histórico…</p> : <ConversaAtendimento mensagens={historico.data.mensagens} encerrado={atual.status === 'encerrado'} pendente={enviar.isPending} onEnviar={texto => enviar.mutateAsync(texto)} total={historico.data.total} pagina={historicoPagina} onPagina={setHistoricoPagina} />}
+              {historico.isError ? <p role="alert" className="p-4">{historico.error.message}</p> : !historico.data ? <p role="status" className="p-4">Carregando histórico…</p> : <ConversaAtendimento conversationId={atual.id} mensagens={historico.data.mensagens} encerrado={atual.status === 'encerrado'} pendente={enviar.isPending} onEnviar={texto => enviar.mutateAsync(texto)} total={historico.data.total} pagina={historicoPagina} onPagina={setHistoricoPagina} onMediaEnviada={() => { setHistoricoPagina(0); invalidar(); }} />}
             </>}
           </section>
         </div>
