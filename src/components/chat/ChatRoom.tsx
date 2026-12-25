@@ -313,8 +313,8 @@ const ChatRoom = ({ conversationId, conversationType, title, onBack }: ChatRoomP
           }}
           className="flex gap-2 sm:gap-3 items-center"
         >
-          <input ref={mediaInputRef} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" className="hidden" onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void handleMediaFile(file); }} />
-          <Button type="button" size="icon" variant="outline" aria-label="Anexar foto ou vídeo" title="Anexar foto ou vídeo" disabled={!isOnline || isUploadingMedia || isSending} onClick={() => mediaInputRef.current?.click()}><Paperclip className="h-4 w-4" /></Button>
+          <input ref={mediaInputRef} type="file" accept="image/*,audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/webm,audio/wav,audio/x-wav,.mp3,.m4a,.aac,.ogg,.wav,video/mp4,video/webm,video/quicktime" className="hidden" onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void handleMediaFile(file); }} />
+          <Button type="button" size="icon" variant="outline" aria-label="Anexar foto, áudio ou vídeo" title="Anexar foto, áudio ou vídeo" disabled={!isOnline || isUploadingMedia || isSending} onClick={() => mediaInputRef.current?.click()}><Paperclip className="h-4 w-4" /></Button>
           <VoiceRecorder disabled={!isOnline || isUploadingMedia || isSending} onUpload={uploadMedia} />
           <Input
             value={newMessage}

@@ -74,8 +74,8 @@ export default function ConversaAtendimento({ conversationId, mensagens, visitan
     </div>
     {encerrado ? <div className="p-4 text-center text-muted-foreground border-t border-border text-sm">Este atendimento foi encerrado. O histórico continua disponível.</div> :
       <form onSubmit={enviar} className="flex items-end gap-2 p-3 border-t border-border bg-card">
-        <input ref={seletorMidia} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" className="hidden" onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void selecionarMidia(file); }} />
-        <Button type="button" size="icon" variant="outline" aria-label="Anexar foto ou vídeo" title="Anexar foto ou vídeo" disabled={pendente || enviandoMidia || encerrado} onClick={() => seletorMidia.current?.click()}><Paperclip className="h-4 w-4" /></Button>
+        <input ref={seletorMidia} type="file" accept="image/*,audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/webm,audio/wav,audio/x-wav,.mp3,.m4a,.aac,.ogg,.wav,video/mp4,video/webm,video/quicktime" className="hidden" onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void selecionarMidia(file); }} />
+        <Button type="button" size="icon" variant="outline" aria-label="Anexar foto, áudio ou vídeo" title="Anexar foto, áudio ou vídeo" disabled={pendente || enviandoMidia || encerrado} onClick={() => seletorMidia.current?.click()}><Paperclip className="h-4 w-4" /></Button>
         <VoiceRecorder disabled={pendente || enviandoMidia || encerrado} onUpload={enviarMidia} />
         <textarea aria-label="Mensagem" value={texto} onChange={e => setTexto(e.target.value)} maxLength={2000} rows={2} placeholder="Digite sua mensagem…" className="flex-1 min-w-0 resize-none rounded-xl bg-background border border-input p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
         <Button type="submit" size="icon" aria-label="Enviar mensagem" disabled={pendente || enviandoMidia || !texto.trim()}><Send className="h-4 w-4" /></Button>

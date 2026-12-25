@@ -1,7 +1,11 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 import { matchesSignature, normalizeMime, validateMedia } from './rules.ts';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
 
 const context = { ambito: z.enum(['interno', 'atendimento']), token: z.string().regex(/^[A-Za-z0-9_-]{32}$/).optional() };
 const schema = z.discriminatedUnion('acao', [

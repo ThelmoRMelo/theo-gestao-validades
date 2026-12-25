@@ -62,6 +62,10 @@ export default function VoiceRecorder({ disabled, onUpload }: Props) {
         const duration = Math.max(1, Math.round((Date.now() - startedAt.current) / 1000));
         const type = nextRecorder.mimeType || 'audio/webm';
         const blob = new Blob(chunks.current, { type });
+        if (chunks.current.length === 0 || blob.size === 0) {
+          toast.error('A gravação ficou vazia. Tente gravar novamente.');
+          return;
+        }
         const extension = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
         const file = new File([blob], `gravacao_${Date.now()}.${extension}`, { type });
         setSending(true);

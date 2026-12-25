@@ -22,6 +22,7 @@ export default function MediaBubbleContent({ mediaId, ambito, token }: Props) {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const retriedRef = useRef(false);
 
   const load = useCallback(async (refresh = false) => {
     setLoading(true);
@@ -36,12 +37,22 @@ export default function MediaBubbleContent({ mediaId, ambito, token }: Props) {
   }, [ambito, mediaId, token]);
 
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { retriedRef.current = false; }, [mediaId]);
+
+  function retryExpiredUrl() {
+    if (retriedRef.current) {
+      setError(true);
+      return;
+    }
+    retriedRef.current = true;
+    void load(true);
+  }
 
   async function toggleAudio() {
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
-      try { await audio.play(); setPlaying(true); } catch { setError(true); }
+      try { await audio.play(); setPlaying(true); } catch { retryExpiredUrl(); }
     } else {
       audio.pause();
       setPlaying(false);
@@ -49,11 +60,11 @@ export default function MediaBubbleContent({ mediaId, ambito, token }: Props) {
   }
 
   if (loading) return <div className="flex h-24 w-48 items-center justify-center rounded-xl border border-border bg-card/70" role="status" aria-label="Carregando mídia"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>;
-  if (error || !media) return <div className="flex max-w-64 items-center gap-2 rounded-xl border border-border bg-card p-3 text-sm text-muted-foreground"><AlertCircle className="h-4 w-4 shrink-0" /><span>Não foi possível carregar a mídia.</span><Button size="icon" variant="ghost" aria-label="Tentar carregar mídia novamente" onClick={() => void load(true)}><RefreshCw className="h-4 w-4" /></Button></div>;
+  if (error || !media) return <div className="flex max-w-64 items-center gap-2 rounded-xl border border-border bg-card p-3 text-sm text-muted-foreground"><AlertCircle className="h-4 w-4 shrink-0" /><span>Não foi possível carregar a mídia.</span><Button size="icon" variant="ghost" aria-label="Tentar carregar mídia novamente" onClick={() => { retriedRef.current = false; void load(true); }}><RefreshCw className="h-4 w-4" /></Button></div>;
 
   if (media.tipo === 'image') return <>
     <button type="button" onClick={() => setLightbox(true)} className="block max-w-full overflow-hidden rounded-xl border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={`Ampliar imagem ${media.nome}`}>
-      <img src={media.url} alt={media.nome} onError={() => void load(true)} className="max-h-80 max-w-full cursor-zoom-in object-contain" />
+      <img src={media.url} alt={media.nome} onError={retryExpiredUrl} className="max-h-80 max-w-full cursor-zoom-in object-contain" />
     </button>
     <Dialog open={lightbox} onOpenChange={setLightbox}>
       <DialogContent className="max-w-[95vw] border-border bg-background p-3 sm:max-w-5xl">
@@ -61,13 +72,13 @@ export default function MediaBubbleContent({ mediaId, ambito, token }: Props) {
         <div className="flex justify-end gap-2 pr-10">
           <Button size="icon" variant="outline" aria-label={zoomed ? 'Reduzir imagem' : 'Ampliar imagem'} onClick={() => setZoomed(value => !value)}>{zoomed ? <ZoomOut /> : <ZoomIn />}</Button>
         </div>
-        <div className="max-h-[80vh] overflow-auto text-center"><img src={media.url} alt={media.nome} onError={() => void load(true)} className={`mx-auto max-h-[78vh] object-contain transition-transform ${zoomed ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in'}`} onClick={() => setZoomed(value => !value)} /></div>
+        <div className="max-h-[80vh] overflow-auto text-center"><img src={media.url} alt={media.nome} onError={retryExpiredUrl} className={`mx-auto max-h-[78vh] object-contain transition-transform ${zoomed ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in'}`} onClick={() => setZoomed(value => !value)} /></div>
       </DialogContent>
     </Dialog>
   </>;
 
   if (media.tipo === 'audio') return <div className="flex min-w-52 max-w-72 items-center gap-2 rounded-xl border border-border bg-card p-2">
-    <audio ref={audioRef} src={media.url} preload="metadata" className="hidden" onLoadedMetadata={event => setDuration(event.currentTarget.duration)} onTimeUpdate={event => setCurrentTime(event.currentTarget.currentTime)} onEnded={() => setPlaying(false)} onError={() => setError(true)} />
+    <audio ref={audioRef} src={media.url} preload="metadata" className="hidden" onLoadedMetadata={event => setDuration(event.currentTarget.duration)} onTimeUpdate={event => setCurrentTime(event.currentTarget.currentTime)} onEnded={() => setPlaying(false)} onError={retryExpiredUrl} />
     <Button size="icon" variant="outline" aria-label={playing ? 'Pausar áudio' : 'Reproduzir áudio'} onClick={() => void toggleAudio()}>{playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</Button>
     <Mic2 className="h-4 w-4 shrink-0 text-primary" />
     <div className="min-w-0 flex-1">
@@ -76,5 +87,5 @@ export default function MediaBubbleContent({ mediaId, ambito, token }: Props) {
     </div>
   </div>;
 
-  return <video src={media.url} controls preload="metadata" playsInline onError={() => setError(true)} className="max-h-96 max-w-full rounded-xl border border-border bg-card" aria-label={media.nome} />;
+  return <video src={media.url} controls preload="metadata" playsInline onError={retryExpiredUrl} className="max-h-96 max-w-full rounded-xl border border-border bg-card" aria-label={media.nome} />;
 }
