@@ -78,6 +78,13 @@
       "when": 1797811454294,
       "tag": "0010_chat_media_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798909953422,
+      "tag": "0011_atendimento_nome_banner",
+      "breakpoints": true
     }
   ]
 }

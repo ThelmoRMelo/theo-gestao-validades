@@ -1,0 +1,6 @@
+export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+export function previewHtml(title: string | null, self: string, image: string | null, target: string) {
+  const name = escapeHtml(title || 'Atendimento ThéoGestão');
+  const description = 'Seu espaço exclusivo para conversar com nossa equipe.';
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>${name}</title><meta property="og:type" content="website"><meta property="og:title" content="${name}"><meta property="og:description" content="${description}"><meta property="og:url" content="${escapeHtml(self)}">${image ? `<meta property="og:image" content="${escapeHtml(image)}"><meta property="og:image:secure_url" content="${escapeHtml(image)}"><meta property="og:image:type" content="image/jpeg"><meta name="twitter:card" content="summary_large_image">` : ''}</head><body><p>${name}</p><a id="abrir" href="${escapeHtml(target)}">Abrir atendimento</a><script>const target=${JSON.stringify(target)};const hash=location.hash;document.getElementById('abrir').href=target+hash;if(/^#[A-Za-z0-9_-]{32}$/.test(hash))location.replace(target+hash);</script></body></html>`;
+}

@@ -19,3 +19,8 @@
 - [ ] Preparar armazenamento privado e operações protegidas de imagem, áudio/voz e vídeo, preservando mensagens existentes.
 - [ ] Verificar limites, isolamento e envio protegido.
 - [ ] Concluir seletores, gravação, reprodução e fila offline — reservado ao Codex após esta etapa.
+
+# Nome e banner do atendimento exclusivo
+- [ ] Adicionar campos opcionais e compartilhamento seguro sem expor o segredo da sala.
+- [ ] Implementar seleção/compressão de banner, criação e topo da sala.
+- [ ] Verificar compatibilidade, segurança e telas mobile/desktop.

@@ -11,3 +11,4 @@
 - Chat media use separate private buckets and tables for internal/support scopes; expose only media identifiers in legacy message rows because internal text policies are public.
 - Internal media permissions are protected per-conversation memberships keyed by verified Auth IDs, granted by existing authorized support operators; never derive them from local app IDs or legacy chat_participants.
 - Media uploads/downloads go through chat-midias Edge Function and token/Auth-validated RPCs, with bounded file validation and temporary signed URLs; keep storage paths, bearer tokens and signed URLs out of public message rows.
+- Exclusive support covers use a private banner bucket and operator-validated creation. Public preview endpoints expose only cover fields; shared links keep conversation tokens in fragments and preserve them during navigation.

@@ -239,6 +239,7 @@ export type Database = {
       }
       atendimentos: {
         Row: {
+          banner_path: string | null
           cliente_nome: string
           cliente_telefone: string
           created_at: string
@@ -248,6 +249,7 @@ export type Database = {
           modalidade: string
           nao_lidas_admin: number
           nao_lidas_cliente: number
+          nome_exclusivo: string | null
           observacoes: string
           revogado: boolean
           status: string
@@ -257,6 +259,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          banner_path?: string | null
           cliente_nome: string
           cliente_telefone?: string
           created_at?: string
@@ -266,6 +269,7 @@ export type Database = {
           modalidade: string
           nao_lidas_admin?: number
           nao_lidas_cliente?: number
+          nome_exclusivo?: string | null
           observacoes?: string
           revogado?: boolean
           status?: string
@@ -274,6 +278,7 @@ export type Database = {
           ultima_mensagem?: string
         }
         Update: {
+          banner_path?: string | null
           cliente_nome?: string
           cliente_telefone?: string
           created_at?: string
@@ -283,6 +288,7 @@ export type Database = {
           modalidade?: string
           nao_lidas_admin?: number
           nao_lidas_cliente?: number
+          nome_exclusivo?: string | null
           observacoes?: string
           revogado?: boolean
           status?: string
@@ -1174,6 +1180,17 @@ export type Database = {
       }
       atd_consultar_sala: {
         Args: { _pagina?: number; _token: string }
+        Returns: Json
+      }
+      atd_criar_com_capa: {
+        Args: {
+          _banner?: string
+          _nome: string
+          _observacoes?: string
+          _operador: string
+          _telefone?: string
+          _titulo?: string
+        }
         Returns: Json
       }
       atd_criar_exclusivo: {

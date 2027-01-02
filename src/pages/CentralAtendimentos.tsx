@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Copy, MessageCircle, Plus, Search, ArrowLeft, LogOut } from 'lucide-react';
@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import ConversaAtendimento from '@/components/atendimentos/ConversaAtendimento';
 import PerfilAtendente from '@/components/atendimentos/PerfilAtendente';
-import { alterarAtendimento, buscarAtendimentos, criarExclusivo, enviarAtendente, historicoAtendimento, linkAtendimento, regerarLink, statusAtendimento } from '@/lib/atendimentos';
+import { alterarAtendimento, buscarAtendimentos, criarExclusivo, enviarAtendente, historicoAtendimento, linkAtendimento, linkCompartilharAtendimento, regerarLink, statusAtendimento } from '@/lib/atendimentos';
+import { prepararCapa } from '@/lib/atendimentoCapa';
 
 export default function CentralAtendimentos() {
   const qc = useQueryClient();
@@ -26,6 +27,26 @@ export default function CentralAtendimentos() {
   const [nome, setNome] = useState('');
   const [telefone, setTelefone] = useState('');
   const [observacoes, setObservacoes] = useState('');
+  const [titulo, setTitulo] = useState('');
+  const [banner, setBanner] = useState<Blob | null>(null);
+  const [preview, setPreview] = useState('');
+  const [preparandoBanner, setPreparandoBanner] = useState(false);
+  const selecaoBanner = useRef(0);
+  const [tituloGerado, setTituloGerado] = useState('');
+  useEffect(() => {
+    if (!banner) { setPreview(''); return; }
+    const url = URL.createObjectURL(banner); setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [banner]);
+  async function selecionarBanner(file?: File) {
+    const versao = ++selecaoBanner.current; setBanner(null);
+    if (!file) { setPreparandoBanner(false); return; }
+    setPreparandoBanner(true);
+    try { const imagem = await prepararCapa(file); if (versao === selecaoBanner.current) setBanner(imagem); }
+    catch (error) { if (versao === selecaoBanner.current) toast.error(error instanceof Error ? error.message : 'Não foi possível preparar a imagem.'); }
+    finally { if (versao === selecaoBanner.current) setPreparandoBanner(false); }
+  }
+  function limparCapa() { ++selecaoBanner.current; setBanner(null); setPreparandoBanner(false); setTitulo(''); }
   const [historicoPagina, setHistoricoPagina] = useState(0);
   const [links, setLinks] = useState<Record<string, string>>({});
   const [linkGerado, setLinkGerado] = useState('');
@@ -67,13 +88,13 @@ export default function CentralAtendimentos() {
     if (error) throw error;
   }, onSuccess: () => setSenha(''), onError: () => toast.error('Não foi possível entrar. Confira o e-mail e a senha da conta.') });
   const invalidar = () => { qc.invalidateQueries({ queryKey: ['atendimentos-lista'] }); qc.invalidateQueries({ queryKey: ['atendimento-historico'] }); };
-  const criar = useMutation({ mutationFn: () => criarExclusivo(operador, nome, telefone, observacoes), onSuccess: data => {
-    const link = linkAtendimento(data.token); setLinks(prev => ({ ...prev, [data.id]: link })); setLinkGerado(link); setNovo(false); setNome(''); setTelefone(''); setObservacoes(''); filtro('sala', data.id); invalidar();
+  const criar = useMutation({ mutationFn: () => criarExclusivo(operador, nome, telefone, observacoes, titulo, banner), onSuccess: data => {
+    const link = linkCompartilharAtendimento(data.id, data.token, data.banner_version); setTituloGerado(data.nome_exclusivo || 'Atendimento ThéoGestão'); setLinks(prev => ({ ...prev, [data.id]: link })); setLinkGerado(link); setNovo(false); setNome(''); setTelefone(''); setObservacoes(''); limparCapa(); filtro('sala', data.id); invalidar();
   }, onError: e => toast.error(e.message) });
   const enviar = useMutation({ mutationFn: (texto: string) => enviarAtendente(operador, selecionado, texto), onSuccess: () => { setHistoricoPagina(0); invalidar(); }, onError: e => toast.error(e.message) });
   const acao = useMutation({ mutationFn: (tipo: string) => alterarAtendimento(operador, selecionado, tipo), onSuccess: () => { invalidar(); toast.success('Atendimento atualizado.'); }, onError: e => toast.error(e.message) });
   const regenerar = useMutation({ mutationFn: () => regerarLink(operador, selecionado), onSuccess: data => {
-    const link = linkAtendimento(data.token); setLinks(prev => ({ ...prev, [selecionado]: link })); setLinkGerado(link); invalidar();
+    const link = linkCompartilharAtendimento(selecionado, data.token, atual?.banner_version); setTituloGerado(atual?.nome_exclusivo || 'Atendimento ThéoGestão'); setLinks(prev => ({ ...prev, [selecionado]: link })); setLinkGerado(link); invalidar();
   }, onError: e => toast.error(e.message) });
   async function copiar(link: string) { try { await navigator.clipboard.writeText(link); toast.success('Link copiado!'); } catch { setLinkGerado(link); toast.error('Selecione e copie o link abaixo.'); } }
   async function sair() { await supabase.auth.signOut(); qc.removeQueries({ queryKey: ['atendimentos-lista'] }); qc.removeQueries({ queryKey: ['atendimento-historico'] }); setLinks({}); }
@@ -113,7 +134,8 @@ export default function CentralAtendimentos() {
             {lista.isError ? <p role="alert">{lista.error.message}</p> : lista.isLoading ? <p role="status">Carregando atendimentos…</p> : <>
               <div className="space-y-2 md:max-h-[65vh] overflow-y-auto">
                 {lista.data?.itens.map(a => <button key={a.id} onClick={() => filtro('sala', a.id)} className={`w-full text-left p-3 rounded-xl border ${selecionado === a.id ? 'border-primary bg-primary/10' : 'border-border bg-background/50'}`}>
-                  <div className="flex gap-2 justify-between"><strong className="truncate">{a.cliente_nome}</strong>{a.nao_lidas > 0 && <span className="rounded-full bg-primary text-primary-foreground text-xs px-2 py-1">{a.nao_lidas} novas</span>}</div>
+                  <div className="flex gap-2 justify-between"><strong className="truncate">{a.nome_exclusivo || a.cliente_nome}</strong>{a.nao_lidas > 0 && <span className="rounded-full bg-primary text-primary-foreground text-xs px-2 py-1">{a.nao_lidas} novas</span>}</div>
+                  {a.nome_exclusivo && <p className="text-xs text-muted-foreground truncate">{a.cliente_nome}</p>}
                   <p className="text-xs text-muted-foreground">{a.cliente_telefone || 'Sem telefone'} · {a.modalidade === 'publico' ? 'Público' : 'Exclusivo'}</p>
                   <p className="text-sm truncate mt-1">{a.ultima_mensagem || 'Sem mensagens'}</p><p className="text-xs text-primary mt-2">{statusAtendimento[a.status]}{a.revogado ? ' · Link revogado' : ''}</p>
                   <p className="text-[10px] text-muted-foreground mt-1">Abertura: {new Date(a.created_at).toLocaleString('pt-BR')}</p>
@@ -126,7 +148,7 @@ export default function CentralAtendimentos() {
           <section className="glass-card min-w-0 flex flex-col h-[78dvh] md:h-[75vh] overflow-hidden">
             {!atual ? <div className="flex-1 flex items-center justify-center flex-col text-muted-foreground p-6 text-center"><MessageCircle className="w-12 h-12 text-primary/50 mb-3"/><p>Selecione um atendimento para conversar.</p></div> : <>
               <header className="p-3 border-b border-border space-y-2">
-                <div className="flex gap-2 items-center"><Button variant="ghost" size="icon" className="md:hidden" aria-label="Voltar aos atendimentos" onClick={() => filtro('sala','')}><ArrowLeft/></Button><div><h2 className="font-semibold">{atual.cliente_nome}</h2><p className="text-xs text-muted-foreground">{statusAtendimento[atual.status]}{atual.revogado ? ' · Link revogado' : ''}</p></div></div>
+                <div className="flex gap-2 items-center"><Button variant="ghost" size="icon" className="md:hidden" aria-label="Voltar aos atendimentos" onClick={() => filtro('sala','')}><ArrowLeft/></Button><div className="min-w-0"><h2 className="font-semibold break-words">{atual.nome_exclusivo || atual.cliente_nome}</h2><p className="text-xs text-muted-foreground">{atual.nome_exclusivo ? `${atual.cliente_nome} · ` : ''}{statusAtendimento[atual.status]}{atual.revogado ? ' · Link revogado' : ''}</p></div></div>
                 {atual.observacoes && <p className="text-xs text-muted-foreground break-words">Observação interna: {atual.observacoes}</p>}
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" disabled={acao.isPending} onClick={() => confirmar(atual.status === 'encerrado' ? 'reabrir' : 'encerrar')}>{atual.status === 'encerrado' ? 'Reabrir' : 'Encerrar'}</Button>
@@ -141,16 +163,21 @@ export default function CentralAtendimentos() {
         </div>
       </>}
       {novo && <div role="dialog" aria-modal="true" aria-labelledby="novo-atendimento-titulo" className="fixed inset-0 z-50 bg-background/90 flex items-center justify-center p-4">
-        <form onSubmit={e => { e.preventDefault(); criar.mutate(); }} className="glass-card p-6 space-y-4 w-full max-w-md">
+        <form onSubmit={e => { e.preventDefault(); if (!preparandoBanner && !criar.isPending) criar.mutate(); }} className="glass-card p-5 sm:p-6 space-y-4 w-full max-w-md max-h-[90dvh] overflow-y-auto">
           <h2 id="novo-atendimento-titulo" className="font-semibold text-lg">Novo atendimento exclusivo</h2>
           <label className="block text-sm space-y-2"><span>Nome do cliente</span><Input required minLength={2} maxLength={80} value={nome} onChange={e => setNome(e.target.value)}/></label>
           <label className="block text-sm space-y-2"><span>Telefone (opcional)</span><Input type="tel" maxLength={25} value={telefone} onChange={e => setTelefone(e.target.value)}/></label>
           <label className="block text-sm space-y-2"><span>Observação interna</span><Input maxLength={500} value={observacoes} onChange={e => setObservacoes(e.target.value)}/></label>
-          <div className="flex gap-2"><Button type="button" variant="outline" onClick={() => setNovo(false)}>Cancelar</Button><Button disabled={criar.isPending}>{criar.isPending ? 'Criando…' : 'Gerar link exclusivo'}</Button></div>
+          <label className="block text-sm space-y-2"><span>Nome exclusivo (opcional)</span><Input maxLength={100} value={titulo} disabled={criar.isPending} onChange={e => setTitulo(e.target.value)} placeholder="Ex.: Atendimento especial"/></label>
+          <label className="block text-sm space-y-2"><span>Banner (opcional)</span><Input type="file" accept="image/jpeg,image/png,image/webp" disabled={criar.isPending} onChange={e => { void selecionarBanner(e.target.files?.[0]); e.target.value = ''; }}/></label>
+          <p className="text-xs text-muted-foreground">O nome exclusivo e o banner aparecerão no WhatsApp e no topo da sala. Não inclua informações confidenciais na capa. A imagem será reduzida para até 300 KB.</p>
+          {preparandoBanner && <p role="status" className="text-sm">Preparando banner…</p>}
+          {preview && <div className="space-y-2"><img src={preview} alt="Prévia do banner" className="w-full max-h-32 object-contain rounded-lg border border-primary/20"/><Button type="button" size="sm" variant="ghost" disabled={criar.isPending} onClick={() => { ++selecaoBanner.current; setBanner(null); setPreparandoBanner(false); }}>Remover banner</Button></div>}
+          <div className="flex gap-2 flex-wrap"><Button type="button" variant="outline" disabled={criar.isPending} onClick={() => { setNovo(false); limparCapa(); }}>Cancelar</Button><Button disabled={criar.isPending || preparandoBanner}>{criar.isPending ? 'Criando…' : 'Gerar link exclusivo'}</Button></div>
         </form>
       </div>}
       {linkGerado && <div role="dialog" aria-modal="true" aria-labelledby="link-atendimento-titulo" className="fixed inset-0 z-50 bg-background/90 flex items-center justify-center p-4">
-        <div className="glass-card p-6 space-y-4 w-full max-w-md"><h2 id="link-atendimento-titulo" className="font-semibold">Link de atendimento</h2><p className="text-sm text-muted-foreground">Guarde este link com segurança. Depois de sair da Central, só será possível gerar um novo link, invalidando o anterior.</p><Input aria-label="Link gerado" value={linkGerado} readOnly onFocus={e => e.target.select()} /><div className="flex gap-2 flex-wrap"><Button onClick={() => copiar(linkGerado)}>Copiar link</Button><Button variant="outline" asChild><a href={`https://wa.me/?text=${encodeURIComponent('Seu atendimento: ' + linkGerado)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></Button><Button variant="ghost" onClick={() => setLinkGerado('')}>Fechar</Button></div></div>
+        <div className="glass-card p-6 space-y-4 w-full max-w-md"><h2 id="link-atendimento-titulo" className="font-semibold">Link de atendimento</h2><p className="text-sm font-medium text-primary break-words">{tituloGerado}</p><p className="text-sm text-muted-foreground">Guarde este link com segurança. Depois de sair da Central, só será possível gerar um novo link, invalidando o anterior.</p><Input aria-label="Link gerado" value={linkGerado} readOnly onFocus={e => e.target.select()} /><div className="flex gap-2 flex-wrap"><Button onClick={() => copiar(linkGerado)}>Copiar link</Button><Button variant="outline" asChild><a href={`https://wa.me/?text=${encodeURIComponent((tituloGerado || 'Seu atendimento') + ': ' + linkGerado)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></Button><Button variant="ghost" onClick={() => setLinkGerado('')}>Fechar</Button></div></div>
       </div>}
     </div>
   </main>;

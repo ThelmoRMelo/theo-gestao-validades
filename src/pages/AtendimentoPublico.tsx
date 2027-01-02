@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import ConversaAtendimento from '@/components/atendimentos/ConversaAtendimento';
 import InstalarAtendimento from '@/components/atendimentos/InstalarAtendimento';
-import { consultarSala, enviarVisitante, iniciarAtendimento, statusAtendimento } from '@/lib/atendimentos';
+import { bannerAtendimento, consultarSala, enviarVisitante, iniciarAtendimento, statusAtendimento } from '@/lib/atendimentos';
 
 export default function AtendimentoPublico() {
   const location = useLocation();
@@ -29,9 +29,10 @@ export default function AtendimentoPublico() {
     <div className="w-full max-w-3xl rounded-2xl border border-primary/20 bg-card shadow-xl flex flex-col overflow-hidden h-[calc(100dvh-1.5rem)] sm:h-[calc(100dvh-3rem)]">
       <header className="p-4 sm:p-5 border-b border-border flex gap-3 items-center bg-primary/10">
         <img src="/atendimento-192.png" alt="" className="w-12 h-12 rounded-xl shrink-0" />
-        <div className="min-w-0 flex-1"><h1 className="font-display font-bold text-base sm:text-lg">Atendimento ThéoGestão</h1><p className="text-xs text-muted-foreground">{conversa.data ? `${conversa.data.cliente_nome} · ${statusAtendimento[conversa.data.status]}` : 'Um espaço para conversar com nossa equipe'}</p></div>
+        <div className="min-w-0 flex-1"><h1 className="font-display font-bold text-base sm:text-lg break-words">{conversa.data?.nome_exclusivo || 'Atendimento ThéoGestão'}</h1><p className="text-xs text-muted-foreground">{conversa.data ? `${conversa.data.cliente_nome} · ${statusAtendimento[conversa.data.status]}` : 'Um espaço para conversar com nossa equipe'}</p></div>
         <InstalarAtendimento />
       </header>
+      {conversa.data?.tem_banner && <img src={bannerAtendimento(conversa.data.id, conversa.data.banner_version)} alt={`Banner de ${conversa.data.nome_exclusivo || 'Atendimento ThéoGestão'}`} className="w-full max-h-36 sm:max-h-52 object-contain bg-background shrink-0" />}
       {!sala ? <div className="flex-1 flex flex-col justify-center items-center p-6">
         <form onSubmit={e => { e.preventDefault(); iniciar.mutate(); }} className="w-full max-w-sm space-y-5">
           <div><h2 className="text-2xl font-bold mb-2">Como podemos ajudar?</h2><p className="text-sm text-muted-foreground">Informe seu nome e inicie uma conversa individual com a equipe.</p></div>
